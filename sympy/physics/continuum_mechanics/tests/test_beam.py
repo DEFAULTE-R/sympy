@@ -649,6 +649,20 @@ def test_point_cflexure_slow_cases():
     assert b.point_cflexure() == [Rational(13,16),2,Rational(482,129),4,5,Rational(83,13)]
 
 
+def test_invalid_load_preserves_beam_state():
+    b = Beam(4, 1, 1)
+    b.apply_load(5, 1, -1)
+    load = b.load
+    applied = list(b.applied_loads)
+
+    for order in (-1, -2):
+        with raises(ValueError):
+            b.apply_load(3, 2, order, end=4)
+        assert b.load == load
+        assert b.applied_loads == applied
+        assert b._original_load == load
+
+
 def test_remove_load():
     E = Symbol('E')
     I = Symbol('I')

@@ -799,16 +799,16 @@ class Beam:
         value = sympify(value)
         start = sympify(start)
 
+        if end is not None and order < 0:
+            msg = ("If 'end' is provided the 'order' of the load cannot "
+                   "be negative, i.e. 'end' is only valid for distributed loads.")
+            raise ValueError(msg)
+
         self._applied_loads.append((value, start, order, end))
         self._load += value*SingularityFunction(x, start, order)
         self._original_load += value*SingularityFunction(x, start, order)
 
         if end is not None:
-            if order < 0:
-                msg = ("If 'end' is provided the 'order' of the load cannot "
-                       "be negative, i.e. 'end' is only valid for distributed loads.")
-                raise ValueError(msg)
-
             f = value * (x - start)**order
             for i in range(0, order + 1):
                 coeff = f.diff(x, i).subs(x, end)
